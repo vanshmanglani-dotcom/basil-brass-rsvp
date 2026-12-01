@@ -1,6 +1,6 @@
 # Basil & Brass — RSVP Headcount Agent
 
-**Live app:** https://basil-brass-rsvp-test11-0c73.vercel.app
+**Live app:** https://basil-brass-rsvp-vansh.vercel.app
 AI Mid-term build (Mesa School of Business, Section A).
 
 The host uploads one event's guest list (.xlsx). The agent:
@@ -16,6 +16,10 @@ The host uploads one event's guest list (.xlsx). The agent:
    - `[EV-ID] ESCALATION [Gxxx]` to the host for each VIP who never replied (not counted).
    - `[EV-ID] Final headcount` to the host, with one line per guest (`G001 | ATTENDING | 2`), the total headcount including plus-ones, and a count of each dietary requirement.
 7. Every email subject starts with `[EVENT_ID]`. The system **never contacts the caterer**.
+
+## Verified
+- 30 unit tests (`npm test`): engine, reply parsing, validation and edge cases (VIP bumping, oversized parties, change of mind, opt-outs, single clarification, max 2 reminders, late replies, messy spreadsheets).
+- 41 live checks against the deployed app: every upload format, 18 kinds of invalid input (all return 400 with clear errors and nothing sent), 120-guest lists, parallel uploads, exact Final headcount format, and auto-close of the RSVP window with no browser open.
 
 ## Input format
 | Sheet | Columns |
