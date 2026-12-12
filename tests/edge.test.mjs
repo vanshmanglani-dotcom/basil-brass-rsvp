@@ -83,3 +83,10 @@ test("validator: reports every problem at once", async () => {
   const r = await parseWorkbook(await book({ Guests: [["guest_id", "name", "email", "vip"], ["G1", "A", "", "maybe"], ["G1", "B", "b@x", "No"]], Event: [["event_id", "event_name", "venue_capacity", "host_email", "reminder_gap_minutes", "rsvp_window_minutes"], ["", "D", -3, "nothost", 0, "abc"]] }));
   assert.ok(!r.ok); assert.ok(r.errors.length >= 8, r.errors.join(" | "));
 });
+test("validator: one inbox shared by several guests is allowed", async () => {
+  const r = await parseWorkbook(await book({ Guests: [["guest_id","name","email","vip"], ["G1","A","tester@x.com","No"], ["G2","B","tester@x.com","Yes"]], Event: [["event_id","event_name","venue_capacity","host_email","reminder_gap_minutes","rsvp_window_minutes"], ["EV-9","D",10,"tester@x.com",5,30]] }));
+  assert.ok(r.ok, r.errors.join(" | "));
+});
+test("guest-facing subjects carry the guest reference", () => {
+  const r = mk(5, [["G7", false]]); step(r, 0); assert.ok(r.outbox[0].subject.startsWith("[EV-02]") && r.outbox[0].subject.endsWith("(ref G7)"));
+});
