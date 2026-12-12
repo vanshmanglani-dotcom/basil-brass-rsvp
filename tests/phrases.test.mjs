@@ -13,3 +13,10 @@ const C = [
 ];
 test("43 real-world reply phrasings", () => { let bad=[]; for (const [t,exp,plus] of C){ const r=ruleParse(t); const got = r.stop_emails && exp==="stop" ? "stop" : r.intent; const okI = exp==="stop" ? r.stop_emails : got===exp; const okP = r.plus_ones===plus; if(!okI||!okP) bad.push(`${t} → ${got} +${r.plus_ones}`); }
   assert.deepEqual(bad, []); });
+import { cleanReply } from "../lib/parse.js";
+test("HTML entities and curly quotes", () => {
+  assert.equal(ruleParse(cleanReply("Yes! I&#39;ll be there with my wife. She is vegetarian.")).plus_ones, 1);
+  assert.equal(ruleParse("I\u2019ll be there").intent, "yes");
+  assert.equal(ruleParse("Sorry, I can\u2019t make it").intent, "no");
+  assert.equal(cleanReply("<div>Yes, coming&nbsp;+1</div><div class=gmail_quote>On Mon, X wrote:</div>").split("\n")[0].trim(), "Yes, coming +1");
+});
