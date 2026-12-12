@@ -20,3 +20,11 @@ test("HTML entities and curly quotes", () => {
   assert.equal(ruleParse("Sorry, I can\u2019t make it").intent, "no");
   assert.equal(cleanReply("<div>Yes, coming&nbsp;+1</div><div class=gmail_quote>On Mon, X wrote:</div>").split("\n")[0].trim(), "Yes, coming +1");
 });
+test("quoted history is removed in every format", () => {
+  const flat = "   Yes! I\u2019ll be there with my wife. She\u2019s vegetarian.      On Sat, Dec 12, 2026 12:21 PM, Basil &amp; Brass Events &lt;x@y.co&gt; wrote:  Hi, You&#39;re invited. 1. Are you coming? (yes / no) Ref: EV-RT2/G001 ";
+  const r = ruleParse(cleanReply(flat)); assert.equal(r.intent, "yes"); assert.equal(r.plus_ones, 1); assert.deepEqual(r.dietary.map((d) => d.label), ["vegetarian"]);
+  const html = '<div dir="ltr">No, sorry, can\u2019t make it</div><br><div class="gmail_quote"><div>On Mon wrote:</div><blockquote>Are you coming? (yes / no)</blockquote></div>';
+  assert.equal(ruleParse(cleanReply(html)).intent, "no");
+  const outlook = "Count me in +1<div id=divRplyFwdMsg><b>From:</b> Basil<br><b>Sent:</b> Monday</div>Are you coming? yes/no";
+  assert.equal(ruleParse(cleanReply(outlook)).plus_ones, 1);
+});
